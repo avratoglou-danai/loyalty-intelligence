@@ -229,7 +229,6 @@
     .scheme-card {
       background: rgba(255,255,255,0.03); padding: 2rem 1.8rem;
       border-right: 1px solid rgba(255,255,255,0.06);
-      transition: background 0.25s;
       opacity: 0; transform: translateY(16px);
       transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
     }
@@ -652,7 +651,34 @@
     document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
   });
 
-  // Scroll-triggered animations
+  // Single observer with low threshold so dark sections trigger correctly
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach((e, i) => {
-      if (e.isIntersec
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const delay = parseInt(e.target.dataset.delay) || 0;
+        setTimeout(() => e.target.classList.add('vis'), delay);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+  // Why items — staggered
+  document.querySelectorAll('.why-item').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+    observer.observe(el);
+  });
+
+  // Scheme cards — staggered, observed individually
+  document.querySelectorAll('.scheme-card').forEach((el, i) => {
+    el.dataset.delay = i * 80;
+    observer.observe(el);
+  });
+
+  // How steps — staggered
+  document.querySelectorAll('.how-step').forEach((el, i) => {
+    el.dataset.delay = i * 120;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
