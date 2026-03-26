@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loyalty Intelligence — Danai Avratoglou</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f5f0e8; --parchment: #ede5d4; --sand: #d9cdb8;
+      --camel: #b89a74; --terra: #c4694f; --brown: #7a4f35;
+      --choc: #3d2314; --mid: #7a6050; --dim: #a8917a;
+      --border: #d0c2ae; --lt: #e6ddd0; --green: #5a8a5e;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--choc);
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.018; pointer-events: none; z-index: 9999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 4rem;
+      background: rgba(245,240,232,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--lt);
+      transition: all 0.3s;
+    }
+    nav.scrolled { background: rgba(61,35,20,0.96); border-color: var(--brown); }
+    nav.scrolled .nav-logo, nav.scrolled .nav-links a { color: var(--parchment); }
+    nav.scrolled .nav-cta { background: var(--terra); color: white; border-color: var(--terra); }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 400;
+      color: var(--choc); letter-spacing: 0.04em;
+      transition: color 0.3s;
+    }
+    .nav-logo span { color: var(--terra); font-style: italic; }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+    .nav-links a {
+      font-size: 0.72rem; font-weight: 300; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--mid);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--terra); }
+    .nav-cta {
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      background: var(--choc); color: var(--parchment);
+      padding: 0.65rem 1.6rem; border-radius: 3px;
+      text-decoration: none; transition: all 0.25s;
+      border: 1px solid var(--choc);
+    }
+    .nav-cta:hover { background: var(--terra); border-color: var(--terra); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 4rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 4rem;
+    }
+
+    .hero-left { position: relative; }
+
+    .hero-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--terra); margin-bottom: 1.8rem;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.2s;
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 5.5vw, 5.2rem);
+      font-weight: 300; line-height: 1.04; color: var(--choc);
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.35s;
+    }
+    .hero h1 em { font-style: italic; color: var(--terra); }
+
+    .hero-divider {
+      width: 56px; height: 1px; background: var(--camel);
+      margin: 2rem 0;
+      opacity: 0; animation: fadeUp 0.6s ease forwards 0.55s;
+    }
+
+    .hero-sub {
+      font-size: 1rem; color: var(--mid); line-height: 1.85;
+      max-width: 440px;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.7s;
+    }
+
+    .hero-ctas {
+      display: flex; gap: 1rem; margin-top: 3rem; align-items: center;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.88s;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--choc); color: var(--parchment);
+      padding: 0.9rem 2rem; border-radius: 3px;
+      font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+      text-decoration: none; transition: all 0.25s; font-family: 'Jost', sans-serif;
+    }
+    .btn-primary:hover { background: var(--terra); transform: translateY(-2px); }
+
+    .btn-ghost {
+      font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--mid); text-decoration: none; padding-bottom: 2px;
+      border-bottom: 1px solid var(--border); transition: all 0.2s;
+      font-family: 'Jost', sans-serif;
+    }
+    .btn-ghost:hover { color: var(--terra); border-color: var(--terra); }
+
+    /* HERO RIGHT — editorial stat block */
+    .hero-right {
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.5s;
+    }
+
+    .stat-editorial {
+      background: var(--choc); padding: 3rem;
+      position: relative; overflow: hidden;
+    }
+    .stat-editorial::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border: 1px solid rgba(184,154,116,0.15);
+      border-radius: 50%;
+    }
+    .stat-editorial::after {
+      content: '';
+      position: absolute; top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      border: 1px solid rgba(196,105,79,0.2);
+      border-radius: 50%;
+    }
+
+    .stat-item { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.08); position: relative; z-index: 1; }
+    .stat-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; color: var(--terra); line-height: 1; }
+    .stat-label { font-size: 0.78rem; color: var(--dim); line-height: 1.6; margin-top: 0.4rem; }
+    .stat-source { font-size: 0.62rem; color: rgba(168,145,122,0.5); margin-top: 0.2rem; letter-spacing: 0.08em; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background: var(--terra); padding: 0.9rem 0; overflow: hidden;
+      border-top: 1px solid var(--brown); border-bottom: 1px solid var(--brown);
+    }
+    .marquee-track {
+      display: flex; gap: 0; white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-item {
+      font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(255,255,255,0.9); padding: 0 2.5rem;
+      flex-shrink: 0;
+    }
+    .marquee-dot { color: rgba(255,255,255,0.4); margin: 0 0.5rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── SECTION BASE ── */
+    .section { max-width: 1200px; margin: 0 auto; padding: 6rem 4rem; }
+    .section-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--terra); margin-bottom: 1rem; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: var(--choc); line-height: 1.15; }
+
+    /* ── WHY LOYALTY ── */
+    .why-grid {
+      display: grid; grid-template-columns: 1fr 2fr;
+      gap: 5rem; align-items: start;
+      padding: 6rem 4rem;
+      max-width: 1200px; margin: 0 auto;
+      border-top: 1px solid var(--lt);
+    }
+    .why-left { position: sticky; top: 8rem; }
+    .why-left p { font-size: 0.92rem; color: var(--mid); line-height: 1.85; margin-top: 1.5rem; }
+
+    .why-items { display: flex; flex-direction: column; gap: 0; }
+    .why-item {
+      padding: 2.5rem 0; border-bottom: 1px solid var(--lt);
+      display: grid; grid-template-columns: 60px 1fr; gap: 1.8rem;
+      align-items: start;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .why-item.vis { opacity: 1; transform: translateY(0); }
+    .why-item:first-child { padding-top: 0; }
+
+    .why-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; color: var(--sand); font-weight: 300; line-height: 1;
+      padding-top: 0.3rem;
+    }
+    .why-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: var(--choc); margin-bottom: 0.7rem; line-height: 1.2; }
+    .why-body { font-size: 0.88rem; color: var(--mid); line-height: 1.8; }
+    .why-callout { font-size: 0.8rem; color: var(--terra); margin-top: 0.6rem; font-style: italic; }
+
+    /* ── SCHEMES ── */
+    .schemes-section { background: var(--choc); padding: 6rem 4rem; }
+    .schemes-inner { max-width: 1200px; margin: 0 auto; }
+    .schemes-section .section-eyebrow { color: var(--camel); }
+    .schemes-section .section-title { color: var(--parchment); margin-bottom: 0.8rem; }
+    .schemes-intro { font-size: 0.92rem; color: var(--dim); max-width: 560px; line-height: 1.8; margin-bottom: 3.5rem; }
+
+    .schemes-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .scheme-card {
+      background: rgba(255,255,255,0.03); padding: 2rem 1.8rem;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.25s;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
+    }
+    .scheme-card:last-child { border-right: none; }
+    .scheme-card.vis { opacity: 1; transform: translateY(0); }
+    .scheme-card:hover { background: rgba(255,255,255,0.06); }
+
+    .scheme-icon { font-size: 1.4rem; margin-bottom: 1.2rem; display: block; }
+    .scheme-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: var(--parchment); margin-bottom: 0.6rem; line-height: 1.2; }
+    .scheme-desc { font-size: 0.78rem; color: var(--dim); line-height: 1.65; }
+
+    .schemes-second-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-top: none;
+    }
+    .schemes-second-row .scheme-card { border-right: 1px solid rgba(255,255,255,0.06); }
+    .schemes-second-row .scheme-card:last-child { border-right: none; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { padding: 6rem 4rem; max-width: 1200px; margin: 0 auto; }
+    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--lt); margin-top: 3.5rem; }
+    .how-step {
+      padding: 2.5rem 2.2rem; border-right: 1px solid var(--lt);
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .how-step:last-child { border-right: none; }
+    .how-step.vis { opacity: 1; transform: translateY(0); }
+    .step-num { font-family: 'Cormorant Garamond', serif; font-size: 3.2rem; color: var(--lt); font-weight: 300; line-height: 1; margin-bottom: 1.2rem; }
+    .step-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 400; color: var(--choc); margin-bottom: 0.7rem; }
+    .step-body { font-size: 0.84rem; color: var(--mid); line-height: 1.75; }
+
+    /* ── PULL QUOTE ── */
+    .pull-quote-section {
+      background: var(--parchment); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 5rem 4rem; text-align: center;
+    }
+    .pull-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      font-weight: 300; font-style: italic;
+      color: var(--choc); line-height: 1.35;
+      max-width: 760px; margin: 0 auto;
+    }
+    .pull-quote em { color: var(--terra); font-style: italic; }
+    .pull-attr { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); margin-top: 1.5rem; }
+
+    /* ── QUIZ CTA ── */
+    .quiz-cta {
+      padding: 8rem 4rem;
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+
+    .quiz-cta-left {}
+    .quiz-cta-left .section-title { margin-bottom: 1.5rem; }
+    .quiz-cta-left p { font-size: 0.92rem; color: var(--mid); line-height: 1.85; margin-bottom: 2.5rem; }
+
+    .quiz-preview {
+      background: var(--choc);
+      padding: 2.5rem;
+      position: relative;
+    }
+    .qp-label { font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--camel); margin-bottom: 1.5rem; }
+    .qp-question { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--parchment); font-weight: 300; margin-bottom: 1.5rem; line-height: 1.3; }
+    .qp-options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .qp-opt {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.8rem; color: var(--dim);
+      border-radius: 3px; cursor: default;
+    }
+    .qp-opt.highlight {
+      border-color: var(--terra); background: rgba(196,105,79,0.1);
+      color: var(--parchment);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    .qp-dot { width: 14px; height: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; flex-shrink: 0; }
+    .qp-opt.highlight .qp-dot { background: var(--terra); border-color: var(--terra); }
+    .qp-count { font-size: 0.65rem; color: var(--dim); margin-top: 1.2rem; text-align: right; letter-spacing: 0.1em; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .quiz-schemes-list { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .scheme-pill {
+      font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--brown); border: 1px solid var(--border);
+      padding: 0.25rem 0.7rem; border-radius: 20px;
+    }
+
+    /* ── FINAL CTA STRIP ── */
+    .final-cta {
+      background: var(--terra);
+      padding: 5rem 4rem; text-align: center;
+    }
+    .final-cta h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: white; margin-bottom: 1rem; line-height: 1.15; }
+    .final-cta h2 em { font-style: italic; }
+    .final-cta p { font-size: 0.92rem; color: rgba(255,255,255,0.75); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.8; }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: white; color: var(--terra);
+      padding: 1rem 2.5rem; border-radius: 3px;
+      font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase;
+      text-decoration: none; font-family: 'Jost', sans-serif; font-weight: 400;
+      transition: all 0.25s;
+    }
+    .btn-white:hover { background: var(--choc); color: white; transform: translateY(-2px); }
+    .final-note { font-size: 0.72rem; color: rgba(255,255,255,0.5); margin-top: 1.2rem; letter-spacing: 0.08em; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--choc); border-top: 1px solid var(--brown);
+      padding: 2rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--parchment); }
+    .footer-logo span { color: var(--terra); font-style: italic; }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--camel); }
+    .footer-copy { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.08em; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links li:not(:last-child) { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; gap: 2rem; min-height: auto; }
+      .hero-right { display: none; }
+      .why-grid { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 2rem; }
+      .why-left { position: relative; top: 0; }
+      .schemes-section { padding: 4rem 1.5rem; }
+      .schemes-grid { grid-template-columns: repeat(2, 1fr); }
+      .schemes-second-row { grid-template-columns: repeat(2, 1fr); }
+      .how-section { padding: 4rem 1.5rem; }
+      .how-steps { grid-template-columns: 1fr; }
+      .how-step { border-right: none; border-bottom: 1px solid var(--lt); }
+      .how-step:last-child { border-bottom: none; }
+      .quiz-cta { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 2.5rem; }
+      .pull-quote-section { padding: 4rem 1.5rem; }
+      .final-cta { padding: 4rem 1.5rem; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Loyalty <span>Intelligence</span></div>
+  <ul class="nav-links">
+    <li><a href="#why">Why Loyalty</a></li>
+    <li><a href="#schemes">The Models</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="loyalty-dashboards.html">Sample Dashboards</a></li>
+    <li><a href="loyalty-scheme-finder.html" class="nav-cta">Take the Quiz →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Customer Loyalty Strategy</div>
+    <h1>The right loyalty<br>programme changes<br><em>everything</em></h1>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">Most loyalty programmes fail — not because loyalty doesn't work, but because businesses choose the wrong model. The right scheme, built on the right data, is one of the highest-ROI investments a business can make.</p>
+    <div class="hero-ctas">
+      <a href="loyalty-scheme-finder.html" class="btn-primary">Find Your Scheme →</a>
+      <a href="#why" class="btn-ghost">Why it matters ↓</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="stat-editorial">
+      <div class="stat-item">
+        <div class="stat-num">5–25×</div>
+        <div class="stat-label">It costs 5 to 25 times more to acquire a new customer than to retain an existing one</div>
+        <div class="stat-source">Harvard Business Review</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">+67%</div>
+        <div class="stat-label">Loyal customers spend 67% more per transaction than new customers</div>
+        <div class="stat-source">Bain & Company</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5%</div>
+        <div class="stat-label">A 5% increase in retention can increase profits by 25–95%</div>
+        <div class="stat-source">Frederick Reichheld</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Points & Redemption <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Tier-Based Status <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Cashback Programmes <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Paid Loyalty <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Gamified Loyalty <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Community & Experiential <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Hybrid Models <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Points & Redemption <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Tier-Based Status <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Cashback Programmes <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Paid Loyalty <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Gamified Loyalty <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Community & Experiential <span class="marquee-dot">·</span></span>
+    <span class="marquee-item">Hybrid Models <span class="marquee-dot">·</span></span>
+  </div>
+</div>
+
+<!-- WHY LOYALTY -->
+<div class="why-grid" id="why">
+  <div class="why-left">
+    <div class="section-eyebrow">Why It Matters</div>
+    <h2 class="section-title" style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Loyalty is not a discount programme.<br>It is a <em style="font-style:italic;color:var(--terra)">growth strategy</em>.</h2>
+    <p>Done right, a loyalty programme does not just reward spending — it changes how customers think about your brand, how often they come back, and how much they're worth over a lifetime.</p>
+  </div>
+
+  <div class="why-items">
+    <div class="why-item">
+      <div class="why-num">01</div>
+      <div>
+        <div class="why-title">Retention is more profitable than acquisition</div>
+        <p class="why-body">The cost of acquiring a new customer is between 5 and 25 times higher than retaining an existing one. A loyalty programme that increases retention by even 5% can deliver profit increases of 25–95%. The maths of retention always favours investment in loyalty.</p>
+        <div class="why-callout">→ Key metric: Retention Rate, Customer Lifetime Value</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-num">02</div>
+      <div>
+        <div class="why-title">Loyal customers spend more — and more often</div>
+        <p class="why-body">Existing customers are not just cheaper to retain — they're more valuable per transaction. Loyalty members consistently outspend non-members by 30–70%, make more frequent purchases, and show significantly higher average order values. The programme shapes behaviour, not just rewards it.</p>
+        <div class="why-callout">→ Key metric: AOV, Purchase Frequency, Repeat Purchase Rate</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-num">03</div>
+      <div>
+        <div class="why-title">The right scheme for the wrong business is still wrong</div>
+        <p class="why-body">Most loyalty programme failures are not caused by loyalty not working — they're caused by choosing the wrong model. A cashback programme for a luxury brand erodes positioning. A complex gamification system for a low-tech operation creates confusion. Model-market fit is everything.</p>
+        <div class="why-callout">→ This is exactly what the scheme finder helps you solve</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-num">04</div>
+      <div>
+        <div class="why-title">Data from loyalty programmes is irreplaceable</div>
+        <p class="why-body">A well-designed loyalty programme is also a data infrastructure. Transaction history, redemption behaviour, churn signals, and segment evolution all become visible and actionable. This data enables better marketing, better product decisions, and a clearer picture of customer lifetime value.</p>
+        <div class="why-callout">→ Key metric: Active Member Rate, Incremental Revenue, Loyalty ROI</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-num">05</div>
+      <div>
+        <div class="why-title">Loyalty programmes create switching costs without friction</div>
+        <p class="why-body">When customers accumulate points, hold a tier, or belong to a community, they have a reason to stay that goes beyond price. Tier-based programmes in particular create powerful soft lock-in: the fear of losing status keeps customers engaged even when competitors offer short-term deals.</p>
+        <div class="why-callout">→ Key metric: Tier Retention Rate, Churn Rate by Segment</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEMES -->
+<div class="schemes-section" id="schemes">
+  <div class="schemes-inner">
+    <div class="section-eyebrow">The Models</div>
+    <h2 class="section-title">Seven ways to build loyalty.<br>One that fits your business.</h2>
+    <p class="schemes-intro">Each model has a different mechanism, a different emotional effect, and a different set of KPIs to track. Choosing the right one depends on your customers, your data, and your goals.</p>
+
+    <div class="schemes-grid">
+      <div class="scheme-card">
+        <span class="scheme-icon">⬡</span>
+        <div class="scheme-name">Points & Redemption</div>
+        <p class="scheme-desc">Customers earn points on every purchase and redeem them freely across a reward catalogue. Tracking which reward tiers customers choose reveals what actually motivates them.</p>
+      </div>
+      <div class="scheme-card">
+        <span class="scheme-icon">◈</span>
+        <div class="scheme-name">Tier-Based Status</div>
+        <p class="scheme-desc">Status earned through cumulative spend and maintained over time. Privileges persist, creating aspiration and switching costs. Best for businesses with a clear power-law customer distribution.</p>
+      </div>
+      <div class="scheme-card">
+        <span class="scheme-icon">◎</span>
+        <div class="scheme-name">Cashback</div>
+        <p class="scheme-desc">A percentage of every purchase returned as credit or cash. Maximum simplicity and transparency. Strongest with price-sensitive customers who value direct, visible financial returns.</p>
+      </div>
+      <div class="scheme-card">
+        <span class="scheme-icon">◇</span>
+        <div class="scheme-name">Paid Loyalty</div>
+        <p class="scheme-desc">Members pay a recurring fee for exclusive, ongoing benefits. Self-funding and high-retention — paying members show dramatically higher LTV than free members.</p>
+      </div>
+    </div>
+
+    <div class="schemes-second-row">
+      <div class="scheme-card">
+        <span class="scheme-icon">◉</span>
+        <div class="scheme-name">Gamified Loyalty</div>
+        <p class="scheme-desc">Challenges, badges, streaks, and leaderboards drive engagement beyond transactions. Best for high-frequency, lower-AOV businesses with a digital-first customer base.</p>
+      </div>
+      <div class="scheme-card">
+        <span class="scheme-icon">△</span>
+        <div class="scheme-name">Community & Experiential</div>
+        <p class="scheme-desc">Loyalty through shared identity, exclusive events, and brand belonging. The hardest model to build — and the hardest to replicate. Creates the most durable emotional bonds.</p>
+      </div>
+      <div class="scheme-card">
+        <span class="scheme-icon">⊕</span>
+        <div class="scheme-name">Hybrid Model</div>
+        <p class="scheme-desc">Two or more mechanics combined deliberately — typically points for immediate reward and tiers for long-term status. Serves the full customer spectrum within a single programme.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PULL QUOTE -->
+<div class="pull-quote-section">
+  <div class="pull-quote">"The question is never <em>whether</em> to invest in loyalty — it's <em>which model</em> your customers will actually respond to."</div>
+  <div class="pull-attr">Danai Avratoglou · Customer Insights Analyst</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section" id="how">
+  <div class="section-eyebrow">The Service</div>
+  <h2 class="section-title">From data to a programme<br>your customers will use</h2>
+
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Data Analysis & Diagnosis</div>
+      <p class="step-body">We start with what you have — transaction history, customer records, campaign data. I analyse your customer base using RFM segmentation, cohort retention, LTV modelling, and churn prediction to understand where your loyalty gaps actually are.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Scheme Design & Recommendation</div>
+      <p class="step-body">Based on your data and business model, I recommend the loyalty scheme that fits — with a full structure: tier thresholds, earn rates, reward catalogue, KPIs, and a 12-month implementation roadmap. No generic templates. Built for your customers.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Dashboard & Ongoing Tracking</div>
+      <p class="step-body">You receive a custom dashboard to monitor programme performance from day one — retention rate, redemption rate, tier movement, incremental revenue, and churn signals — so you can act on data, not guesswork.</p>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ CTA -->
+<div class="quiz-cta">
+  <div class="quiz-cta-left">
+    <div class="section-eyebrow">Not Sure Where to Start?</div>
+    <h2 class="section-title">Answer 9 questions.<br>Find your <em style="font-style:italic;color:var(--terra)">perfect scheme</em>.</h2>
+    <p>The Loyalty Scheme Finder walks you through your goals, your customers, and your data — and recommends the model that fits, with the KPIs you should track, the pros and cons to know, and a direct path to getting it built.</p>
+    <p style="margin-top:-.5rem">It takes under 3 minutes.</p>
+    <div style="margin-top:2rem;display:flex;flex-direction:column;gap:.8rem">
+      <a href="loyalty-scheme-finder.html" class="btn-primary" style="align-self:flex-start">Take the Quiz →</a>
+    </div>
+    <div class="quiz-schemes-list" style="margin-top:1.8rem">
+      <span class="scheme-pill">Points</span>
+      <span class="scheme-pill">Tiers</span>
+      <span class="scheme-pill">Cashback</span>
+      <span class="scheme-pill">Subscription</span>
+      <span class="scheme-pill">Gamification</span>
+      <span class="scheme-pill">Community</span>
+      <span class="scheme-pill">Hybrid</span>
+    </div>
+  </div>
+
+  <div class="quiz-preview">
+    <div class="qp-label">Loyalty Scheme Finder · Preview</div>
+    <div class="qp-question">"What is the primary goal of your loyalty programme?"</div>
+    <div class="qp-options">
+      <div class="qp-opt"><div class="qp-dot"></div>Increase customer retention</div>
+      <div class="qp-opt"><div class="qp-dot"></div>Increase average spend per transaction</div>
+      <div class="qp-opt highlight"><div class="qp-dot"></div>Reward top customers with exclusive status</div>
+      <div class="qp-opt"><div class="qp-dot"></div>Build emotional engagement & community</div>
+      <div class="qp-opt"><div class="qp-dot"></div>Generate recurring revenue</div>
+    </div>
+    <div class="qp-count">Question 1 of 9 · 7 models evaluated</div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final-cta">
+  <h2>Ready to build a loyalty<br>programme that <em>actually works?</em></h2>
+  <p>Start with the quiz to find your model. Then get in touch for a full data analysis, scheme design, and performance dashboard — built on your customers, not generic templates.</p>
+  <a href="loyalty-scheme-finder.html" class="btn-white">Start the Quiz — It's Free →</a>
+  <div class="final-note">Or reach out directly: <a href="mailto:danai.avratoglou@gmail.com" class="__cf_email__" data-cfemail="bedadfd0dfd790dfc8ccdfcad1d9d2d1cbfed9d3dfd7d290ddd1d3">[email&#160;protected]</a></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Loyalty <span>Intelligence</span></div>
+  <div class="footer-links">
+    <a href="loyalty-scheme-finder.html">Scheme Finder</a>
+    <a href="loyalty-dashboards.html">Dashboards</a>
+    <a href="https://www.linkedin.com/in/danaiav/" target="_blank">LinkedIn</a>
+    <a href="mailto:danai.avratoglou@gmail.com">Contact</a>
+  </div>
+  <div class="footer-copy">© <span id="yr"></span> Danai Avratoglou</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll-triggered animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('vis'), e.target.dataset.delay || 0);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  // Stagger why-items
+  docum

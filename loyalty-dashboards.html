@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Loyalty Scheme Dashboards — Sample</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f0e8;--parch:#ede5d4;--sand:#d9cdb8;--camel:#b89a74;
+  --terra:#c4694f;--brown:#7a4f35;--choc:#3d2314;--mid:#7a6050;
+  --dim:#a8917a;--border:#d0c2ae;--lt:#e6ddd0;--green:#5a8a5e;
+  --red:#c4694f;--blue:#4a7c9e;--purple:#6b5fa0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--bg);color:var(--choc);min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:var(--choc);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;}
+.topbar-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--parch);letter-spacing:.04em;}
+.topbar-logo em{color:var(--terra);font-style:italic;}
+.topbar-badge{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);border:1px solid var(--brown);padding:.3rem .8rem;border-radius:2px;}
+
+/* SCHEME TABS */
+.scheme-tabs{background:var(--choc);border-bottom:1px solid var(--brown);padding:0 2rem;display:flex;gap:0;overflow-x:auto;}
+.scheme-tab{padding:.9rem 1.4rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;font-family:'Jost',sans-serif;background:none;border-top:none;border-left:none;border-right:none;}
+.scheme-tab:hover{color:var(--camel);}
+.scheme-tab.active{color:var(--terra);border-bottom-color:var(--terra);}
+
+/* DASHBOARD PANELS */
+.panel{display:none;padding:1.5rem 2rem 3rem;}
+.panel.active{display:block;}
+
+/* PANEL HEADER */
+.panel-header{margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--lt);display:flex;justify-content:space-between;align-items:flex-end;}
+.panel-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--choc);}
+.panel-subtitle{font-size:.78rem;color:var(--dim);margin-top:.3rem;line-height:1.5;max-width:560px;}
+.panel-period{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);background:var(--parch);border:1px solid var(--border);padding:.4rem .9rem;border-radius:2px;}
+
+/* KPI ROW */
+.kpi-row{display:grid;gap:.8rem;margin-bottom:1.5rem;}
+.kpi-row.cols-4{grid-template-columns:repeat(4,1fr);}
+.kpi-row.cols-5{grid-template-columns:repeat(5,1fr);}
+.kpi-row.cols-6{grid-template-columns:repeat(6,1fr);}
+.kpi{background:white;border:1px solid var(--lt);padding:1.1rem 1.3rem;border-radius:4px;}
+.kpi-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:.5rem;}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;color:var(--choc);line-height:1;}
+.kpi-delta{font-size:.72rem;margin-top:.35rem;}
+.kpi-delta.up{color:var(--green);}
+.kpi-delta.down{color:var(--red);}
+.kpi-formula{font-size:.62rem;color:var(--dim);margin-top:.3rem;line-height:1.4;font-style:italic;}
+
+/* CHART GRID */
+.chart-grid{display:grid;gap:1rem;margin-bottom:1rem;}
+.chart-grid.cols-2{grid-template-columns:1fr 1fr;}
+.chart-grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.chart-grid.c2-1{grid-template-columns:2fr 1fr;}
+.chart-grid.c1-2{grid-template-columns:1fr 2fr;}
+
+.chart-card{background:white;border:1px solid var(--lt);border-radius:4px;padding:1.2rem 1.4rem;}
+.chart-title{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:.3rem;}
+.chart-sub{font-size:.7rem;color:var(--dim);margin-bottom:1rem;line-height:1.4;}
+.chart-wrap{position:relative;}
+.chart-wrap canvas{max-width:100%;}
+
+/* INSIGHT BOX */
+.insight{background:var(--parch);border:1px solid var(--border);border-left:3px solid var(--terra);border-radius:0 4px 4px 0;padding:1rem 1.2rem;margin-top:.8rem;}
+.insight-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);margin-bottom:.35rem;}
+.insight p{font-size:.78rem;color:var(--mid);line-height:1.65;}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.data-table th{background:var(--choc);color:var(--parch);padding:.6rem .9rem;text-align:left;font-weight:400;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;}
+.data-table td{padding:.65rem .9rem;border-bottom:1px solid var(--lt);color:var(--mid);vertical-align:middle;}
+.data-table tr:nth-child(even) td{background:var(--bg);}
+.data-table td:first-child{color:var(--choc);}
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:20px;font-size:.62rem;letter-spacing:.08em;}
+.badge-green{background:rgba(90,138,94,.12);color:var(--green);border:1px solid rgba(90,138,94,.3);}
+.badge-amber{background:rgba(196,161,79,.12);color:#8a6a00;border:1px solid rgba(196,161,79,.3);}
+.badge-red{background:rgba(196,105,79,.12);color:var(--terra);border:1px solid rgba(196,105,79,.3);}
+.badge-blue{background:rgba(74,124,158,.12);color:var(--blue);border:1px solid rgba(74,124,158,.3);}
+
+/* PROGRESS BAR */
+.prog-bar{height:6px;background:var(--sand);border-radius:3px;overflow:hidden;margin-top:.35rem;}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+
+/* TIER CARD */
+.tier-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1rem;}
+.tier-card{background:white;border:1px solid var(--lt);border-radius:4px;padding:1.2rem;}
+.tier-name{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.5rem;}
+.tier-count{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;line-height:1;}
+.tier-meta{font-size:.7rem;color:var(--dim);margin-top:.3rem;}
+
+/* GAME PROGRESS */
+.game-items{display:flex;flex-direction:column;gap:.7rem;}
+.game-item{background:white;border:1px solid var(--lt);border-radius:4px;padding:.9rem 1.1rem;display:flex;align-items:center;gap:1rem;}
+.game-icon{font-size:1.3rem;flex-shrink:0;}
+.game-label{font-size:.82rem;color:var(--choc);flex:1;}
+.game-pct{font-size:.78rem;color:var(--mid);min-width:40px;text-align:right;}
+
+/* COMMUNITY */
+.community-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1rem;}
+.comm-card{background:white;border:1px solid var(--lt);border-radius:4px;padding:1.1rem;}
+
+/* FOOTER */
+.dash-footer{text-align:center;padding:1.5rem;font-size:.62rem;color:var(--dim);letter-spacing:.12em;border-top:1px solid var(--lt);margin-top:1rem;}
+
+@media(max-width:768px){
+  .kpi-row.cols-4,.kpi-row.cols-5,.kpi-row.cols-6{grid-template-columns:repeat(2,1fr);}
+  .chart-grid.cols-2,.chart-grid.cols-3,.chart-grid.c2-1,.chart-grid.c1-2{grid-template-columns:1fr;}
+  .tier-cards{grid-template-columns:repeat(2,1fr);}
+  .community-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--parch);text-decoration:none;letter-spacing:.04em;">Loyalty <em style="color:var(--terra);font-style:italic;">Intelligence</em> · Dashboards</a>
+  <div style="display:flex;gap:1.5rem;align-items:center;">
+    <a href="index.html" style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-decoration:none;">← Home</a>
+    <a href="loyalty-scheme-finder.html" style="font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-decoration:none;">Scheme Finder</a>
+    <div class="topbar-badge">Dummy Data · Demo Only</div>
+  </div>
+</div>
+
+<!-- SCHEME TABS -->
+<div class="scheme-tabs">
+  <button class="scheme-tab active" onclick="switchPanel('points')">⬡ Points & Redemption</button>
+  <button class="scheme-tab" onclick="switchPanel('tiers')">◈ Tier-Based Status</button>
+  <button class="scheme-tab" onclick="switchPanel('cashback')">◎ Cashback</button>
+  <button class="scheme-tab" onclick="switchPanel('sub')">◇ Paid Loyalty</button>
+  <button class="scheme-tab" onclick="switchPanel('game')">◉ Gamified</button>
+  <button class="scheme-tab" onclick="switchPanel('community')">△ Community</button>
+  <button class="scheme-tab" onclick="switchPanel('hybrid')">⊕ Hybrid</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     1. POINTS & REDEMPTION
+══════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-points">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Points & Redemption Dashboard</div>
+      <div class="panel-subtitle">Track points earned vs redeemed, which reward tiers customers choose, whether spend is growing cycle-over-cycle, and what drives redemption decisions.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="kpi-row cols-5">
+    <div class="kpi"><div class="kpi-label">Total Members</div><div class="kpi-value">8,420</div><div class="kpi-delta up">↑ 11.2% vs last year</div><div class="kpi-formula">Enrolled members</div></div>
+    <div class="kpi"><div class="kpi-label">Active Member Rate</div><div class="kpi-value">61%</div><div class="kpi-delta up">↑ 4pp vs last year</div><div class="kpi-formula">Active ÷ Total enrolled</div></div>
+    <div class="kpi"><div class="kpi-label">Redemption Rate</div><div class="kpi-value">8.4%</div><div class="kpi-delta up">↑ 1.2pp</div><div class="kpi-formula">Points redeemed ÷ Points issued</div></div>
+    <div class="kpi"><div class="kpi-label">Repeat Purchase Rate</div><div class="kpi-value">54%</div><div class="kpi-delta up">↑ 6pp vs last year</div><div class="kpi-formula">Customers 2+ purchases ÷ Total</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Points Balance</div><div class="kpi-value">1,240</div><div class="kpi-delta up">↑ 180 pts</div><div class="kpi-formula">Total points ÷ Active members</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Points Earned vs Redeemed — Monthly</div>
+      <div class="chart-sub">Gap between earned and redeemed = breakage (unredeemed liability). Watch for sustained widening.</div>
+      <div class="chart-wrap"><canvas id="c-pts-flow" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Reward Tier Popularity — Which Thresholds Get Chosen?</div>
+      <div class="chart-sub">When customers have 1,000 pts, do they redeem at 200, 400 or 800? This reveals perceived value.</div>
+      <div class="chart-wrap"><canvas id="c-pts-tiers" height="200"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid c2-1">
+    <div class="chart-card">
+      <div class="chart-title">Spend per Cycle — Member Cohort Migration</div>
+      <div class="chart-sub">Are members spending more cycle-over-cycle? Upward migration signals programme is working.</div>
+      <div class="chart-wrap"><canvas id="c-pts-migration" height="180"></canvas></div>
+      <div class="insight"><div class="insight-title">⚡ Key Insight</div><p>28% of Bronze members migrated to a higher spend bracket this cycle vs last. Focus win-back on members stuck in Cycle 1 for 2+ periods — they represent the highest upgrade potential.</p></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">CLV by Redemption Behaviour</div>
+      <div class="chart-sub">Members who redeem show higher LTV than those who never redeem.</div>
+      <div class="chart-wrap"><canvas id="c-pts-clv" height="180"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:1rem">
+    <div class="chart-title">Redemption Timing — When Do Members Redeem Within the Cycle?</div>
+    <div class="chart-sub">Early redeemers vs end-of-cycle bundlers have different engagement profiles and upsell potential.</div>
+    <div class="chart-grid cols-2" style="margin-top:.8rem">
+      <div><canvas id="c-pts-timing" height="160"></canvas></div>
+      <div>
+        <div class="game-items">
+          <div class="game-item"><div class="game-icon">🎯</div><div class="game-label">Redeemed at 200 pts threshold</div><div class="game-pct" style="color:var(--terra)">38%</div></div>
+          <div class="game-item"><div class="game-icon">🎯</div><div class="game-label">Redeemed at 400 pts threshold</div><div class="game-pct" style="color:var(--camel)">29%</div></div>
+          <div class="game-item"><div class="game-icon">🏆</div><div class="game-label">Waited for 800 pts (premium)</div><div class="game-pct" style="color:var(--green)">21%</div></div>
+          <div class="game-item"><div class="game-icon">💤</div><div class="game-label">Never redeemed (hoarders)</div><div class="game-pct" style="color:var(--dim)">12%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     2. TIER-BASED STATUS
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-tiers">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Tier-Based Status Dashboard</div>
+      <div class="panel-subtitle">Monitor tier health, upgrade & downgrade velocity, benefit utilisation, and whether tier privileges are actually driving behaviour.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="tier-cards">
+    <div class="tier-card" style="border-top:3px solid #cd7f32">
+      <div class="tier-name" style="color:#cd7f32">Bronze</div>
+      <div class="tier-count">4,820</div>
+      <div class="tier-meta">members · Avg spend £84/yr</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:72%;background:#cd7f32"></div></div>
+      <div style="font-size:.62rem;color:var(--dim);margin-top:.2rem">72% of total base</div>
+    </div>
+    <div class="tier-card" style="border-top:3px solid #a8a9ad">
+      <div class="tier-name" style="color:#a8a9ad">Silver</div>
+      <div class="tier-count">1,640</div>
+      <div class="tier-meta">members · Avg spend £240/yr</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:18%;background:#a8a9ad"></div></div>
+      <div style="font-size:.62rem;color:var(--dim);margin-top:.2rem">18% of total base</div>
+    </div>
+    <div class="tier-card" style="border-top:3px solid #d4af37">
+      <div class="tier-name" style="color:#d4af37">Gold</div>
+      <div class="tier-count">480</div>
+      <div class="tier-meta">members · Avg spend £620/yr</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:7%;background:#d4af37"></div></div>
+      <div style="font-size:.62rem;color:var(--dim);margin-top:.2rem">7% of total base</div>
+    </div>
+    <div class="tier-card" style="border-top:3px solid #3d2314">
+      <div class="tier-name" style="color:var(--choc)">Platinum</div>
+      <div class="tier-count">180</div>
+      <div class="tier-meta">members · Avg spend £1,480/yr</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:3%;background:var(--choc)"></div></div>
+      <div style="font-size:.62rem;color:var(--dim);margin-top:.2rem">3% of total base</div>
+    </div>
+  </div>
+
+  <div class="kpi-row cols-4">
+    <div class="kpi"><div class="kpi-label">Tier Upgrade Rate</div><div class="kpi-value">14%</div><div class="kpi-delta up">↑ 3pp vs last year</div><div class="kpi-formula">Moved up a tier ÷ Eligible members</div></div>
+    <div class="kpi"><div class="kpi-label">Tier Downgrade Rate</div><div class="kpi-value">8%</div><div class="kpi-delta down">↑ 1pp vs last year</div><div class="kpi-formula">Moved down a tier ÷ Total members</div></div>
+    <div class="kpi"><div class="kpi-label">Benefit Utilisation</div><div class="kpi-value">44%</div><div class="kpi-delta up">↑ 6pp vs last year</div><div class="kpi-formula">Benefits used ÷ Benefits available</div></div>
+    <div class="kpi"><div class="kpi-label">Revenue from Gold+</div><div class="kpi-value">68%</div><div class="kpi-delta up">↑ 2pp</div><div class="kpi-formula">Gold + Platinum revenue ÷ Total</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Tier Movement — Upgrade vs Downgrade by Month</div>
+      <div class="chart-sub">Negative bars = downgrades. Watch for seasonal patterns (post-holiday downgrade spikes).</div>
+      <div class="chart-wrap"><canvas id="c-tier-flow" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue Share vs Customer Share by Tier</div>
+      <div class="chart-sub">Healthy programmes show top tiers punching above their weight in revenue share.</div>
+      <div class="chart-wrap"><canvas id="c-tier-rev" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid c1-2">
+    <div class="chart-card">
+      <div class="chart-title">Benefit Utilisation by Tier</div>
+      <div class="chart-sub">Which benefits are members actually using? Low utilisation = awareness or value problem.</div>
+      <div style="display:flex;flex-direction:column;gap:.7rem;margin-top:.8rem">
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Early Access</span><span style="color:var(--green)">72%</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--green)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Birthday Gift</span><span style="color:var(--green)">68%</span></div><div class="prog-bar"><div class="prog-fill" style="width:68%;background:var(--green)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Free Delivery</span><span style="color:var(--green)">61%</span></div><div class="prog-bar"><div class="prog-fill" style="width:61%;background:var(--camel)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Exclusive Events</span><span style="color:var(--terra)">29%</span></div><div class="prog-bar"><div class="prog-fill" style="width:29%;background:var(--terra)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Personal Stylist</span><span style="color:var(--terra)">18%</span></div><div class="prog-bar"><div class="prog-fill" style="width:18%;background:var(--terra)"></div></div></div>
+      </div>
+      <div class="insight" style="margin-top:1rem"><div class="insight-title">⚡ Action</div><p>Personal Stylist (18% utilisation) suggests low awareness among eligible Platinum members. A targeted email campaign could double usage within one quarter.</p></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Retention Rate by Tier — 12-Month Cohort</div>
+      <div class="chart-sub">Higher tiers retain dramatically better. Quantifies the financial value of moving members up.</div>
+      <div class="chart-wrap"><canvas id="c-tier-retention" height="210"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     3. CASHBACK
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-cashback">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Cashback Programme Dashboard</div>
+      <div class="panel-subtitle">Track cashback liability vs incremental revenue, whether the programme is ROI-positive, and which customer segments respond most to the cashback mechanic.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="kpi-row cols-5">
+    <div class="kpi"><div class="kpi-label">Total Cashback Issued</div><div class="kpi-value">£84,200</div><div class="kpi-delta down">↑ cost 9%</div><div class="kpi-formula">Spend × Cashback rate</div></div>
+    <div class="kpi"><div class="kpi-label">Incremental Revenue</div><div class="kpi-value">£312,000</div><div class="kpi-delta up">↑ 18% vs control</div><div class="kpi-formula">Loyalty group − Control group revenue</div></div>
+    <div class="kpi"><div class="kpi-label">Loyalty ROI</div><div class="kpi-value">3.7×</div><div class="kpi-delta up">↑ 0.4× vs last year</div><div class="kpi-formula">(Increm. revenue − Cost) ÷ Cost</div></div>
+    <div class="kpi"><div class="kpi-label">AOV — Members</div><div class="kpi-value">£54.20</div><div class="kpi-delta up">+£8.40 vs non-members</div><div class="kpi-formula">Revenue ÷ Orders (members only)</div></div>
+    <div class="kpi"><div class="kpi-label">Retention Rate</div><div class="kpi-value">72%</div><div class="kpi-delta up">↑ 8pp vs non-members</div><div class="kpi-formula">(End − New) ÷ Start</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Incremental Revenue vs Cashback Cost</div>
+      <div class="chart-sub">The programme must deliver more incremental revenue than it costs. This is the core ROI check.</div>
+      <div class="chart-wrap"><canvas id="c-cb-roi" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">AOV: Members vs Non-Members by Month</div>
+      <div class="chart-sub">Members should consistently outspend non-members — the gap justifies the cashback investment.</div>
+      <div class="chart-wrap"><canvas id="c-cb-aov" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Purchase Frequency — Members vs Non-Members</div>
+      <div class="chart-sub">Cashback should increase how often members shop, not just how much per visit.</div>
+      <div class="chart-wrap"><canvas id="c-cb-freq" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Cashback Redemption Rate by Segment</div>
+      <div class="chart-sub">Which customer segments actually redeem cashback? High earners who don't redeem are a waste of liability.</div>
+      <div class="chart-wrap"><canvas id="c-cb-seg" height="200"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     4. PAID LOYALTY / SUBSCRIPTION
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-sub">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Paid Loyalty (Subscription) Dashboard</div>
+      <div class="panel-subtitle">Monitor subscription revenue, member churn, payback period, and whether paying members justify the cost through higher LTV and benefit utilisation.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="kpi-row cols-5">
+    <div class="kpi"><div class="kpi-label">Paying Members</div><div class="kpi-value">3,840</div><div class="kpi-delta up">↑ 22% vs last year</div><div class="kpi-formula">Active paid subscribers</div></div>
+    <div class="kpi"><div class="kpi-label">MRR</div><div class="kpi-value">£57,600</div><div class="kpi-delta up">↑ 18%</div><div class="kpi-formula">Paying members × Monthly fee</div></div>
+    <div class="kpi"><div class="kpi-label">Subscription Churn</div><div class="kpi-value">3.2%</div><div class="kpi-delta down">↑ 0.4pp vs Q3</div><div class="kpi-formula">Cancellations ÷ Active subscribers</div></div>
+    <div class="kpi"><div class="kpi-label">Payback Period</div><div class="kpi-value">2.4 mo</div><div class="kpi-delta up">↓ 0.3 mo vs last year</div><div class="kpi-formula">Fee ÷ Monthly incremental benefit</div></div>
+    <div class="kpi"><div class="kpi-label">LTV: Paid vs Free</div><div class="kpi-value">4.2×</div><div class="kpi-delta up">Paid members worth 4.2× more</div><div class="kpi-formula">Paid CLV ÷ Free member CLV</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">MRR Growth & Churn</div>
+      <div class="chart-sub">New MRR (green) vs churned MRR (red). Net growth = programme health signal.</div>
+      <div class="chart-wrap"><canvas id="c-sub-mrr" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Paid vs Free Member Spend — Monthly</div>
+      <div class="chart-sub">The LTV gap between paid and free members justifies the value proposition to new sign-ups.</div>
+      <div class="chart-wrap"><canvas id="c-sub-spend" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid c1-2">
+    <div class="chart-card">
+      <div class="chart-title">Cancellation Reasons</div>
+      <div class="chart-sub">Why do members cancel? This drives product and pricing decisions.</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="c-sub-cancel" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Benefit Usage Rate by Member Tenure</div>
+      <div class="chart-sub">Members who use more benefits churn less. Low usage in months 1–3 predicts early cancellation.</div>
+      <div class="chart-wrap"><canvas id="c-sub-usage" height="200"></canvas></div>
+      <div class="insight"><div class="insight-title">⚡ Retention Signal</div><p>Members who use 3+ benefits in Month 1 have 89% retention at Month 6. Onboarding nudges to drive early benefit activation are the single highest-impact retention lever.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     5. GAMIFIED LOYALTY
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-game">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Gamified Loyalty Dashboard</div>
+      <div class="panel-subtitle">Engagement depth is everything here. Track who enrolled, who is actually playing, challenge completion, streak health, and whether game engagement translates to real purchases.</div>
+    </div>
+    <div class="panel-period">Last 90 days</div>
+  </div>
+
+  <div class="kpi-row cols-5">
+    <div class="kpi"><div class="kpi-label">Programme Enrolment</div><div class="kpi-value">68%</div><div class="kpi-delta up">↑ 8pp vs launch</div><div class="kpi-formula">Enrolled ÷ Total eligible customers</div></div>
+    <div class="kpi"><div class="kpi-label">Active Engagement Rate</div><div class="kpi-value">42%</div><div class="kpi-delta down">↓ 3pp vs last period</div><div class="kpi-formula">Active players ÷ Total enrolled</div></div>
+    <div class="kpi"><div class="kpi-label">Challenge Completion</div><div class="kpi-value">61%</div><div class="kpi-delta up">↑ 5pp</div><div class="kpi-formula">Completed ÷ Started challenges</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Streak Length</div><div class="kpi-value">8.4 days</div><div class="kpi-delta up">↑ 1.2 days</div><div class="kpi-formula">Total streak days ÷ Active players</div></div>
+    <div class="kpi"><div class="kpi-label">Engagement → Purchase</div><div class="kpi-value">38%</div><div class="kpi-delta up">↑ 4pp</div><div class="kpi-formula">Purchases by engaged ÷ Engaged members</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Enrolment vs Active Engagement Over Time</div>
+      <div class="chart-sub">The gap between enrolled and active reveals the "novelty drop-off" — a critical health signal for gamification.</div>
+      <div class="chart-wrap"><canvas id="c-game-engage" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Challenge Completion Rate by Type</div>
+      <div class="chart-sub">Which challenge mechanics actually get completed? Informs content design for next cycle.</div>
+      <div class="chart-wrap"><canvas id="c-game-challenges" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid c2-1">
+    <div class="chart-card">
+      <div class="chart-title">Streak Length Distribution & Purchase Correlation</div>
+      <div class="chart-sub">Customers with longer streaks purchase more frequently. The 7-day milestone is the critical retention point.</div>
+      <div class="chart-wrap"><canvas id="c-game-streak" height="190"></canvas></div>
+      <div class="insight"><div class="insight-title">⚡ Critical Moment</div><p>64% of streak breaks happen at Day 3. A Day-3 push notification with a bonus challenge has been shown to rescue 28% of at-risk streaks. Implement immediately.</p></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Badge Progress</div>
+      <div class="chart-sub">How far along the achievement ladder are members?</div>
+      <div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem">
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>🌱 Beginner (0–5 pts)</span><span>34%</span></div><div class="prog-bar"><div class="prog-fill" style="width:34%;background:var(--sand)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>⭐ Explorer (6–20 pts)</span><span>28%</span></div><div class="prog-bar"><div class="prog-fill" style="width:28%;background:var(--camel)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>🔥 Achiever (21–50 pts)</span><span>22%</span></div><div class="prog-bar"><div class="prog-fill" style="width:22%;background:var(--terra)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>💎 Champion (51+ pts)</span><span>16%</span></div><div class="prog-bar"><div class="prog-fill" style="width:16%;background:var(--choc)"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     6. COMMUNITY / EXPERIENTIAL
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-community">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Community & Experiential Loyalty Dashboard</div>
+      <div class="panel-subtitle">Measure emotional loyalty metrics: NPS, community participation, event attendance, and the difference in churn between community members and transactional customers.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="kpi-row cols-5">
+    <div class="kpi"><div class="kpi-label">Net Promoter Score</div><div class="kpi-value">68</div><div class="kpi-delta up">↑ 9 vs last year</div><div class="kpi-formula">% Promoters − % Detractors</div></div>
+    <div class="kpi"><div class="kpi-label">Community Engagement Rate</div><div class="kpi-value">34%</div><div class="kpi-delta up">↑ 6pp</div><div class="kpi-formula">Active participants ÷ Total members</div></div>
+    <div class="kpi"><div class="kpi-label">Event Attendance Rate</div><div class="kpi-value">58%</div><div class="kpi-delta up">↑ 12pp vs last year</div><div class="kpi-formula">Attended ÷ Invited members</div></div>
+    <div class="kpi"><div class="kpi-label">Community Churn Rate</div><div class="kpi-value">4.2%</div><div class="kpi-delta up">vs 18% non-community</div><div class="kpi-formula">Churned community members ÷ Total</div></div>
+    <div class="kpi"><div class="kpi-label">Referral Rate</div><div class="kpi-value">22%</div><div class="kpi-delta up">↑ 5pp</div><div class="kpi-formula">Referrals ÷ Active community members</div></div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">NPS Trend — Community Members vs Transactional</div>
+      <div class="chart-sub">The NPS gap between community and non-community members quantifies the emotional premium of belonging.</div>
+      <div class="chart-wrap"><canvas id="c-comm-nps" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Retention Rate: Community vs Non-Community</div>
+      <div class="chart-sub">Community members churn at dramatically lower rates — this is the business case for experiential investment.</div>
+      <div class="chart-wrap"><canvas id="c-comm-retention" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Event Attendance & Revenue Uplift</div>
+      <div class="chart-sub">Members who attend events spend more in the 30 days after the event. Revenue uplift validates event cost.</div>
+      <div class="chart-wrap"><canvas id="c-comm-events" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Community Engagement Funnel</div>
+      <div class="chart-sub">From enrolled to deeply engaged — where does the community lose members?</div>
+      <div style="display:flex;flex-direction:column;gap:.7rem;margin-top:.8rem">
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Total enrolled</span><span style="color:var(--choc)">5,200</span></div><div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:100%;background:var(--sand)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Opened community content</span><span style="color:var(--mid)">62%</span></div><div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:62%;background:var(--camel)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Engaged (comment/share/RSVP)</span><span style="color:var(--terra)">34%</span></div><div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:34%;background:var(--terra)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Attended an event</span><span style="color:var(--brown)">19%</span></div><div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:19%;background:var(--brown)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem"><span>Referred a friend</span><span style="color:var(--green)">12%</span></div><div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:12%;background:var(--green)"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     7. HYBRID MODEL
+══════════════════════════════════════════════════ -->
+<div class="panel" id="panel-hybrid">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Hybrid Loyalty Model Dashboard</div>
+      <div class="panel-subtitle">Combines points tracking with tier health monitoring. Watch both layers: are points driving transactions and are tiers driving aspirational spend? Both must work.</div>
+    </div>
+    <div class="panel-period">Last 12 months</div>
+  </div>
+
+  <div class="kpi-row cols-6">
+    <div class="kpi"><div class="kpi-label">Total Members</div><div class="kpi-value">6,840</div><div class="kpi-delta up">↑ 14%</div><div class="kpi-formula">All enrolled members</div></div>
+    <div class="kpi"><div class="kpi-label">Active Member Rate</div><div class="kpi-value">58%</div><div class="kpi-delta up">↑ 5pp</div><div class="kpi-formula">Active ÷ Enrolled</div></div>
+    <div class="kpi"><div class="kpi-label">Redemption Rate</div><div class="kpi-value">9.1%</div><div class="kpi-delta up">↑ 1.4pp</div><div class="kpi-formula">Points redeemed ÷ Issued</div></div>
+    <div class="kpi"><div class="kpi-label">Tier Upgrade Rate</div><div class="kpi-value">16%</div><div class="kpi-delta up">↑ 4pp</div><div class="kpi-formula">Moved up ÷ Eligible</div></div>
+    <div class="kpi"><div class="kpi-label">Incremental Revenue</div><div class="kpi-value">£428k</div><div class="kpi-delta up">↑ 21%</div><div class="kpi-formula">Loyalty − Control group</div></div>
+    <div class="kpi"><div class="kpi-label">Loyalty ROI</div><div class="kpi-value">4.8×</div><div class="kpi-delta up">↑ 0.6×</div><div class="kpi-formula">(Increm. − Cost) ÷ Cost</div></div>
+  </div>
+
+  <!-- TIER OVERVIEW -->
+  <div class="tier-cards" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tier-card" style="border-top:3px solid #a8a9ad">
+      <div class="tier-name" style="color:#808080">Glow (Entry)</div>
+      <div class="tier-count">4,200</div>
+      <div class="tier-meta">1 pt / €1 · No threshold</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:61%;background:#a8a9ad"></div></div>
+    </div>
+    <div class="tier-card" style="border-top:3px solid var(--camel)">
+      <div class="tier-name" style="color:var(--camel)">Radiant (€250/yr)</div>
+      <div class="tier-count">2,040</div>
+      <div class="tier-meta">1.25× pts · Birthday gift · Early access</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:30%;background:var(--camel)"></div></div>
+    </div>
+    <div class="tier-card" style="border-top:3px solid var(--choc)">
+      <div class="tier-name" style="color:var(--choc)">Elite (€600/yr)</div>
+      <div class="tier-count">600</div>
+      <div class="tier-meta">1.5× pts · Exclusive events · Services</div>
+      <div class="prog-bar" style="margin-top:.6rem"><div class="prog-fill" style="width:9%;background:var(--choc)"></div></div>
+    </div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Points Layer: Earned vs Redeemed by Tier</div>
+      <div class="chart-sub">Each tier earns at a different multiplier. Are higher tiers redeeming at higher-value thresholds?</div>
+      <div class="chart-wrap"><canvas id="c-hyb-pts" height="210"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Tier Layer: Upgrade Velocity Month-by-Month</div>
+      <div class="chart-sub">Are members progressing through tiers? Stalled migration signals threshold miscalibration.</div>
+      <div class="chart-wrap"><canvas id="c-hyb-tiers" height="210"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-card">
+      <div class="chart-title">CLV by Tier — Both Layers Combined</div>
+      <div class="chart-sub">The hybrid model's payoff: Elite members who redeem points frequently have the highest CLV of all segments.</div>
+      <div class="chart-wrap"><canvas id="c-hyb-clv" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Retention Rate by Tier</div>
+      <div class="chart-sub">The tier status layer retains customers even in periods of low spend — this is the hybrid advantage over pure points.</div>
+      <div class="chart-wrap"><canvas id="c-hyb-retention" height="200"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-footer">
+  <div style="margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px solid var(--lt);display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;">
+    <a href="index.html" style="font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);text-decoration:none;">← Back to Home</a>
+    <a href="loyalty-scheme-finder.html" style="font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);text-decoration:none;">Find Your Scheme → Take the Quiz</a>
+    <a href="/cdn-cgi/l/email-protection#7f1b1e111e16511e090d1e0b101813100a3f18121e1613511c1012" style="font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);text-decoration:none;"><span class="__cf_email__" data-cfemail="57333639363e79362125362338303b382217303a363e3b7934383a">[email&#160;protected]</span></a>
+  </div>
+  Loyalty Intelligence · Sample Dashboards · All data is dummy/illustrative
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ─── CHART DEFAULTS ────────────────────────────────────
+Chart.defaults.font.family = "'Jost', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#7a6050';
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+const C = {
+  choc:'#3d2314', brown:'#7a4f35', camel:'#b89a74', terra:'#c4694f',
+  sand:'#d9cdb8', parch:'#ede5d4', green:'#5a8a5e', blue:'#4a7c9e',
+  dim:'#a8917a', mid:'#7a6050',
+  chocA: (a)=>`rgba(61,35,20,${a})`, terraA:(a)=>`rgba(196,105,79,${a})`,
+  camelA:(a)=>`rgba(184,154,116,${a})`, greenA:(a)=>`rgba(90,138,94,${a})`,
+  sandA: (a)=>`rgba(217,205,184,${a})`, blueA: (a)=>`rgba(74,124,158,${a})`,
+};
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function lineChart(id, labels, datasets, opts={}){
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  new Chart(ctx, {type:'line', data:{labels, datasets:datasets.map(d=>({
+    tension:.35, pointRadius:3, pointHoverRadius:5, borderWidth:2, ...d
+  }))}, options:{responsive:true, plugins:{legend:{position:'top'}},
+    scales:{x:{grid:{color:C.sandA(.4)}}, y:{grid:{color:C.sandA(.4)}, ...opts.y}}, ...opts}});
+}
+
+function barChart(id, labels, datasets, opts={}){
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  new Chart(ctx, {type:'bar', data:{labels, datasets:datasets.map(d=>({borderRadius:3, ...d}))},
+    options:{responsive:true, plugins:{legend:{position:'top'}},
+    scales:{x:{grid:{display:false}}, y:{grid:{color:C.sandA(.4)}, ...opts.y}}, ...opts}});
+}
+
+function doughnut(id, labels, data, colors){
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  new Chart(ctx, {type:'doughnut', data:{labels, datasets:[{data, backgroundColor:colors, borderWidth:2, borderColor:'#ede5d4'}]},
+    options:{responsive:true, cutout:'62%', plugins:{legend:{position:'right'}}}});
+}
+
+// ─── 1. POINTS ─────────────────────────────────────────
+lineChart('c-pts-flow', MONTHS,
+  [{label:'Points Earned', data:[42000,38000,51000,47000,55000,61000,58000,63000,59000,68000,89000,94000], borderColor:C.choc, backgroundColor:C.chocA(.08), fill:true},
+   {label:'Points Redeemed', data:[28000,24000,34000,29000,38000,44000,40000,46000,41000,50000,68000,72000], borderColor:C.terra, backgroundColor:C.terraA(.08), fill:true}]);
+
+barChart('c-pts-tiers', ['200 pts\n(Small gift)','400 pts\n(Mid reward)','800 pts\n(Premium)','1200 pts\n(Luxury)'],
+  [{label:'% of redemptions', data:[38,29,21,12], backgroundColor:[C.camelA(.7),C.camelA(.8),C.greenA(.7),C.chocA(.7)]}]);
+
+lineChart('c-pts-migration', ['Cycle 1','Cycle 2','Cycle 3','Cycle 4'],
+  [{label:'< £50/cycle', data:[54,44,38,32], borderColor:C.terra},{label:'£50–150/cycle', data:[28,32,34,36], borderColor:C.camel},{label:'> £150/cycle', data:[18,24,28,32], borderColor:C.green}]);
+
+barChart('c-pts-clv', ['Never\nredeemed','Redeemed\n1–2×','Redeemed\n3–5×','Redeemed\n6+×'],
+  [{label:'Avg 12mo CLV (£)', data:[48,92,168,285], backgroundColor:[C.sandA(.8),C.camelA(.8),C.terraA(.7),C.chocA(.8)]}]);
+
+doughnut('c-pts-timing', ['200 pts (38%)','400 pts (29%)','800 pts (21%)','Never (12%)'],
+  [38,29,21,12],[C.terra,C.camel,C.green,C.sand]);
+
+// ─── 2. TIERS ──────────────────────────────────────────
+barChart('c-tier-flow', MONTHS,
+  [{label:'Upgrades', data:[42,38,55,48,62,58,54,68,61,72,85,78], backgroundColor:C.greenA(.7)},
+   {label:'Downgrades', data:[-18,-14,-22,-16,-24,-20,-18,-26,-21,-28,-35,-31], backgroundColor:C.terraA(.7)}],
+  {scales:{x:{stacked:false}, y:{grid:{color:C.sandA(.4)}}}});
+
+barChart('c-tier-rev', ['Bronze','Silver','Gold','Platinum'],
+  [{label:'% of Customers', data:[72,18,7,3], backgroundColor:C.camelA(.6)},
+   {label:'% of Revenue', data:[21,28,31,20], backgroundColor:C.chocA(.7)}]);
+
+lineChart('c-tier-retention', MONTHS,
+  [{label:'Bronze', data:[62,58,55,52,50,48,46,44,43,41,40,38], borderColor:'#cd7f32'},
+   {label:'Silver', data:[74,71,69,67,65,63,62,60,59,57,56,55], borderColor:'#a8a9ad'},
+   {label:'Gold',   data:[84,82,81,80,79,78,77,76,75,75,74,73], borderColor:'#d4af37'},
+   {label:'Platinum',data:[94,93,93,92,92,91,91,90,90,89,89,88],borderColor:C.choc}],
+  {y:{max:100, ticks:{callback:v=>v+'%'}}});
+
+// ─── 3. CASHBACK ───────────────────────────────────────
+barChart('c-cb-roi', MONTHS,
+  [{label:'Incremental Revenue', data:[22000,19000,28000,24000,30000,34000,32000,36000,33000,38000,48000,52000], backgroundColor:C.greenA(.7)},
+   {label:'Cashback Cost',       data:[5800,5100,7200,6400,8000,9000,8500,9600,8800,10100,12800,14000], backgroundColor:C.terraA(.7)}]);
+
+lineChart('c-cb-aov', MONTHS,
+  [{label:'Members AOV (£)',     data:[52,50,55,53,57,60,58,61,59,63,71,74], borderColor:C.choc},
+   {label:'Non-Members AOV (£)', data:[42,41,44,43,46,48,47,49,48,51,57,59], borderColor:C.sand}]);
+
+barChart('c-cb-freq', ['Q1','Q2','Q3','Q4'],
+  [{label:'Members', data:[4.8,5.2,5.0,5.8], backgroundColor:C.chocA(.8)},
+   {label:'Non-Members', data:[3.1,3.4,3.2,3.8], backgroundColor:C.sandA(.9)}]);
+
+barChart('c-cb-seg', ['High spenders','Mid spenders','Occasional','Infrequent'],
+  [{label:'Redemption Rate (%)', data:[82,64,38,12], backgroundColor:[C.chocA(.8),C.brownA,C.camelA(.7),C.sandA(.9)].map((_,i)=>[C.chocA(.8),C.terraA(.7),C.camelA(.7),C.sandA(.9)][i])}]);
+
+// ─── 4. SUBSCRIPTION ───────────────────────────────────
+barChart('c-sub-mrr', MONTHS,
+  [{label:'New MRR (£)',    data:[8200,7400,9800,8600,10400,11200,10800,12000,11400,12800,15600,16400], backgroundColor:C.greenA(.7)},
+   {label:'Churned MRR (£)',data:[-1800,-1600,-2100,-1900,-2400,-2200,-2000,-2600,-2300,-2800,-3400,-3600], backgroundColor:C.terraA(.6)}]);
+
+lineChart('c-sub-spend', MONTHS,
+  [{label:'Paid Members (£/mo)', data:[124,118,138,128,144,152,148,158,152,164,194,202], borderColor:C.choc, fill:false},
+   {label:'Free Members (£/mo)', data:[42,40,46,44,49,52,50,54,52,56,66,69], borderColor:C.sand, fill:false}]);
+
+doughnut('c-sub-cancel', ['Not using enough','Too expensive','Better alternative','Moving away','Other'],
+  [38,26,18,10,8],[C.terra,C.camel,C.sand,C.brown,C.dim]);
+
+lineChart('c-sub-usage', ['Month 1','Month 2','Month 3','Month 4','Month 5','Month 6'],
+  [{label:'Used 3+ benefits (retained 89%)', data:[89,88,87,86,86,85], borderColor:C.green},
+   {label:'Used 1–2 benefits (retained 71%)', data:[71,69,67,65,63,62], borderColor:C.camel},
+   {label:'Used 0 benefits (retained 31%)', data:[31,28,24,20,16,12], borderColor:C.terra}],
+  {y:{max:100, ticks:{callback:v=>v+'%'}}});
+
+// ─── 5. GAMIFICATION ───────────────────────────────────
+lineChart('c-game-engage', ['Week 1','Week 2','Week 3','Week 4','Week 6','Week 8','Week 10','Week 12'],
+  [{label:'Enrolled (%)', data:[100,100,100,100,100,100,100,100], borderColor:C.sand, borderDash:[4,4]},
+   {label:'Active (%)',   data:[68,62,58,52,47,44,42,42], borderColor:C.terra},
+   {label:'Completed challenge (%)', data:[54,48,44,40,36,34,32,31], borderColor:C.green}],
+  {y:{max:110, ticks:{callback:v=>v+'%'}}});
+
+barChart('c-game-challenges', ['Daily check-in','Spend challenge','Category quest','Refer a friend','Streak bonus','Quiz/survey'],
+  [{label:'Completion Rate (%)', data:[72,58,48,32,64,54], backgroundColor:[C.chocA(.8),C.brownA,C.terraA(.7),C.camelA(.7),C.greenA(.7),C.blueA(.7)].map((_,i)=>[C.chocA(.8),C.terra,C.camelA(.7),C.sandA(.9),C.greenA(.7),C.blueA(.6)][i])}]);
+
+barChart('c-game-streak', ['1–2 days','3–6 days','7–13 days','14–20 days','21–30 days','30+ days'],
+  [{label:'% of members', data:[28,24,18,14,10,6], backgroundColor:C.camelA(.7)},
+   {label:'Avg purchases/month', data:[1.2,1.8,2.8,3.6,4.2,5.8], backgroundColor:C.chocA(.75), yAxisID:'y1'}],
+  {scales:{x:{grid:{display:false}}, y:{grid:{color:C.sandA(.4)}}, y1:{position:'right', grid:{display:false}, title:{display:true,text:'Purchases/mo'}}}});
+
+// ─── 6. COMMUNITY ──────────────────────────────────────
+lineChart('c-comm-nps', ['Q1 22','Q2 22','Q3 22','Q4 22','Q1 23','Q2 23','Q3 23','Q4 23'],
+  [{label:'Community members NPS', data:[52,55,56,59,60,63,65,68], borderColor:C.choc},
+   {label:'Non-community NPS',     data:[28,29,30,31,30,32,33,34], borderColor:C.sand}]);
+
+lineChart('c-comm-retention', ['M0','M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],
+  [{label:'Community members', data:[100,97,95,93,92,91,90,89,88,88,87,87,86], borderColor:C.green},
+   {label:'Non-community',     data:[100,84,72,62,54,47,42,38,34,30,27,24,22], borderColor:C.terra}],
+  {y:{max:110, ticks:{callback:v=>v+'%'}}});
+
+barChart('c-comm-events', ['Event 1','Event 2','Event 3','Event 4','Event 5'],
+  [{label:'Attendees',        data:[120,180,95,240,160], backgroundColor:C.camelA(.7)},
+   {label:'Revenue uplift (£)',data:[4200,6800,3400,9200,5600], backgroundColor:C.chocA(.75), yAxisID:'y1'}],
+  {scales:{x:{grid:{display:false}}, y:{grid:{color:C.sandA(.4)}}, y1:{position:'right', grid:{display:false}, title:{display:true,text:'Revenue uplift (£)'}}}});
+
+// ─── 7. HYBRID ─────────────────────────────────────────
+barChart('c-hyb-pts', ['Glow','Radiant','Elite'],
+  [{label:'Points Earned (000s)', data:[184,312,168], backgroundColor:C.camelA(.7)},
+   {label:'Points Redeemed (000s)',data:[82,198,142], backgroundColor:C.chocA(.8)}]);
+
+barChart('c-hyb-tiers', MONTHS,
+  [{label:'Glow → Radiant', data:[28,24,34,30,38,42,36,44,40,48,58,52], backgroundColor:C.camelA(.7)},
+   {label:'Radiant → Elite',data:[8,7,10,9,12,14,11,15,13,16,20,18], backgroundColor:C.chocA(.8)}]);
+
+barChart('c-hyb-clv', ['Glow\n(no redemption)','Glow\n(redeems)','Radiant\n(no redemption)','Radiant\n(redeems)','Elite\n(no redemption)','Elite\n(redeems)'],
+  [{label:'Avg 12mo CLV (£)', data:[68,124,218,342,480,680], backgroundColor:[C.sandA(.8),C.sandA(.9),C.camelA(.7),C.camelA(.85),C.chocA(.6),C.chocA(.85)]}],
+  {scales:{x:{ticks:{maxRotation:0,font:{size:9}}}}});
+
+lineChart('c-hyb-retention', MONTHS,
+  [{label:'Glow',    data:[58,54,51,48,46,44,42,41,39,38,37,36], borderColor:'#a8a9ad'},
+   {label:'Radiant', data:[76,74,72,71,70,69,68,67,66,65,65,64], borderColor:C.camel},
+   {label:'Elite',   data:[92,91,91,90,90,89,89,88,88,88,87,87], borderColor:C.choc}],
+  {y:{max:100, ticks:{callback:v=>v+'%'}}});
+
+// ─── TABS ───────
